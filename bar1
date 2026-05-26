@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bar da Festa — Simulador</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0e0c;
+  --bg2: #181713;
+  --bg3: #221f1a;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0ece4;
+  --muted: #7a7568;
+  --accent: #d4a84b;
+  --accent2: #8bc08a;
+  --accent3: #e07b5a;
+  --red: #e05a5a;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-mono: 'DM Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* HEADER */
+.header {
+  padding: 2.5rem 2rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.header h1 {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 300;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.header h1 span { color: var(--accent); font-style: italic; }
+.header-meta { font-size: 0.78rem; color: var(--muted); text-align: right; }
+.header-meta strong { color: var(--text); font-weight: 500; }
+
+/* NAV TABS */
+.nav {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  overflow-x: auto;
+}
+.nav button {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 0.9rem 1.2rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.nav button:hover { color: var(--text); }
+.nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* MAIN */
+.main { padding: 2rem; max-width: 960px; margin: 0 auto; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.card h3 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 1.1rem;
+  color: var(--accent);
+  margin-bottom: 1rem;
+  letter-spacing: -0.01em;
+}
+
+/* METRIC GRID */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 1.25rem 0;
+}
+.metric {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+}
+.metric .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.metric .value { font-family: var(--font-display); font-size: 1.6rem; font-weight: 300; color: var(--text); }
+.metric .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+/* TABLES */
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th {
+  text-align: left;
+  padding: 6px 10px;
+  color: var(--muted);
+  font-weight: 500;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; color: var(--accent); }
+tr:last-child td { border-bottom: none; }
+.tfoot-row td { font-weight: 500; background: var(--bg3); color: var(--text); }
+.tfoot-row td.num { color: var(--accent); }
+
+/* BADGES */
+.badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.badge-ok { background: rgba(139,192,138,0.15); color: var(--accent2); }
+.badge-warn { background: rgba(212,168,75,0.15); color: var(--accent); }
+.badge-danger { background: rgba(224,90,90,0.15); color: var(--red); }
+
+/* SCENARIOS */
+.sc-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.25rem; }
+.sc-card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  text-align: center;
+}
+.sc-card:hover { background: var(--bg3); }
+.sc-card.selected { border-color: var(--accent); background: rgba(212,168,75,0.06); }
+.sc-card .name { font-size: 0.88rem; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.sc-card .desc { font-size: 0.72rem; color: var(--muted); }
+
+/* SLIDERS */
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 0.85rem;
+}
+.slider-row label { font-size: 0.78rem; color: var(--muted); min-width: 170px; text-transform: uppercase; letter-spacing: 0.05em; }
+.slider-row input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 3px;
+  background: var(--border2);
+  border-radius: 2px;
+  outline: none;
+}
+.slider-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+.slider-row .val { font-size: 0.82rem; font-weight: 500; min-width: 44px; text-align: right; color: var(--accent); }
+
+/* PRICE INPUTS */
+.pinput {
+  width: 68px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 4px 7px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-align: right;
+}
+.pinput:focus { outline: none; border-color: var(--accent); }
+
+/* PRICE CONTROLS ROW */
+.price-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-bottom: 1.25rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.price-row span { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.price-row span strong { color: var(--text); }
+
+/* RESULTADO FINAL */
+.result-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin-top: 1rem;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.result-box .big {
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+.result-box .big.green { color: var(--accent2); }
+.result-box .big.red { color: var(--red); }
+.result-box .ctx { font-size: 0.75rem; color: var(--muted); }
+
+/* GARRAFA CARDS */
+.gar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 10px; margin-bottom: 1.25rem; }
+.gar-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+}
+.gar-card .gname { font-family: var(--font-display); font-size: 1rem; font-weight: 300; color: var(--accent); margin-bottom: 2px; }
+.gar-card .gml { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.75rem; }
+.gar-row { display: flex; justify-content: space-between; font-size: 0.78rem; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.gar-row:last-child { border-bottom: none; }
+.gar-row .lbl { color: var(--muted); }
+.gar-row .val-g { font-weight: 500; }
+.gar-row .val-g.green { color: var(--accent2); }
+.gar-row .val-g.red { color: var(--red); }
+
+/* DRINK TABLE */
+.drink-table td:first-child { color: var(--accent); font-weight: 500; }
+
+/* NOTE BOX */
+.note {
+  background: rgba(212,168,75,0.06);
+  border: 1px solid rgba(212,168,75,0.2);
+  border-radius: 6px;
+  padding: 0.85rem 1rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.75rem;
+  line-height: 1.7;
+}
+.note strong { color: var(--accent); }
+
+/* DIVIDER */
+hr { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+/* FOOTER */
+.footer {
+  text-align: center;
+  padding: 2rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  border-top: 1px solid var(--border);
+  margin-top: 3rem;
+  letter-spacing: 0.05em;
+}
+
+@media(max-width:600px){
+  .header { padding: 1.5rem 1rem 1rem; }
+  .header h1 { font-size: 1.8rem; }
+  .nav { padding: 0 1rem; }
+  .main { padding: 1.25rem 1rem; }
+  .sc-grid { grid-template-columns: 1fr; }
+  .slider-row label { min-width: 120px; font-size: 0.7rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Bar da <span>Festa</span></h1>
+    <div style="font-size:0.78rem;color:var(--muted);margin-top:4px">Simulador de custos, consumo e faturação</div>
+  </div>
+  <div class="header-meta">
+    <strong>300–350 pessoas</strong><br>
+    23h00 – 04h00 · 5 horas<br>
+    10 barris × 30L cerveja
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="active" onclick="showTab('compras',this)">Lista de compras</button>
+  <button onclick="showTab('drinks',this)">Composição dos drinks</button>
+  <button onclick="showTab('garrafas',this)">Faturação por garrafa</button>
+  <button onclick="showTab('resultado',this)">Resultado financeiro</button>
+</nav>
+
+<main class="main">
+
+<!-- COMPRAS -->
+<div id="tab-compras" class="panel active">
+  <p style="font-size:0.78rem;color:var(--muted);margin-bottom:1.25rem">Escalonamento 1.6× da referência de 200 pessoas → 325 pessoas. Preços aproximados Continente / Pingo Doce.</p>
+  <div class="card">
+    <h3>Espirituosas</h3>
+    <table>
+      <thead><tr><th>Produto</th><th>Ref. 200p</th><th>Para 325p</th><th>Preço unit.</th><th class="num">Total</th></tr></thead>
+      <tbody id="tb-spirits"></tbody>
+      <tfoot><tr class="tfoot-row"><td colspan="4" style="text-align:right">Subtotal espirituosas</td><td class="num" id="tot-s"></td></tr></tfoot>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Misturadores</h3>
+    <table>
+      <thead><tr><th>Produto</th><th>Ref. 200p</th><th>Para 325p</th><th>Preço unit.</th><th class="num">Total</th></tr></thead>
+      <tbody id="tb-mixers"></tbody>
+      <tfoot><tr class="tfoot-row"><td colspan="4" style="text-align:right">Subtotal misturadores</td><td class="num" id="tot-m"></td></tr></tfoot>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Cerveja (barris)</h3>
+    <table>
+      <thead><tr><th>Item</th><th>Qtd</th><th>Litros</th><th>Preço/barril</th><th class="num">Total</th></tr></thead>
+      <tbody><tr><td>Barril 30L — Sagres / Super Bock</td><td>10</td><td>300 L</td><td>~90 €</td><td class="num">900 €</td></tr></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Insumos</h3>
+    <table>
+      <thead><tr><th>Item</th><th>Qtd</th><th>Preço unit.</th><th class="num">Total</th></tr></thead>
+      <tbody id="tb-outros"></tbody>
+      <tfoot><tr class="tfoot-row"><td colspan="3" style="text-align:right">Subtotal insumos</td><td class="num" id="tot-o"></td></tr></tfoot>
+    </table>
+  </div>
+  <div class="metric-grid">
+    <div class="metric"><div class="label">Custo total compras</div><div class="value" id="m-grand">—</div></div>
+    <div class="metric"><div class="label">Custo por pessoa</div><div class="value" id="m-cpp">—</div></div>
+    <div class="metric"><div class="label">Litros espirituosas</div><div class="value" id="m-ls">—</div></div>
+    <div class="metric"><div class="label">Litros cerveja</div><div class="value">300 L</div><div class="sub">10 × 30 L</div></div>
+  </div>
+</div>
+
+<!-- DRINKS -->
+<div id="tab-drinks" class="panel">
+  <p style="font-size:0.78rem;color:var(--muted);margin-bottom:1.25rem">Composição padrão de bar europeu. Dose padrão = 40 ml de espirituosa.</p>
+  <div class="card">
+    <h3>Copo grande — 500 ml</h3>
+    <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.85rem">Dose dupla (80 ml espirituosa) + 420 ml mistura + gelo</div>
+    <table class="drink-table">
+      <thead><tr><th>Drink</th><th>Espirituosa</th><th>Mistura</th><th>Gelo</th></tr></thead>
+      <tbody>
+        <tr><td>Gin tónico</td><td>80 ml gin</td><td>420 ml água tónica</td><td>~80 g</td></tr>
+        <tr><td>Vodka limão</td><td>80 ml vodka</td><td>300 ml tónica + 120 ml sumo limão</td><td>~80 g</td></tr>
+        <tr><td>Whisky cola</td><td>80 ml whisky</td><td>420 ml Coca-Cola</td><td>~80 g</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Copo pequeno — 300 ml</h3>
+    <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.85rem">Dose simples (40 ml espirituosa) + 260 ml mistura + gelo</div>
+    <table class="drink-table">
+      <thead><tr><th>Drink</th><th>Espirituosa</th><th>Mistura</th><th>Gelo</th></tr></thead>
+      <tbody>
+        <tr><td>Gin tónico</td><td>40 ml gin</td><td>260 ml água tónica</td><td>~50 g</td></tr>
+        <tr><td>Vodka limão</td><td>40 ml vodka</td><td>180 ml tónica + 80 ml sumo limão</td><td>~50 g</td></tr>
+        <tr><td>Whisky cola</td><td>40 ml whisky</td><td>260 ml Coca-Cola</td><td>~50 g</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Cerveja de pressão (barril)</h3>
+    <table class="drink-table">
+      <thead><tr><th>Formato</th><th>Volume líquido</th><th>Espuma / perda</th><th>Copo</th></tr></thead>
+      <tbody>
+        <tr><td>Cerveja pequena</td><td>~220 ml</td><td>~80 ml</td><td>300 ml</td></tr>
+        <tr><td>Cerveja grande / imperial</td><td>~380 ml</td><td>~120 ml</td><td>500 ml</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">
+    <strong>Gelo:</strong> 16 sacos × 2 kg = 32 kg. Cada drink usa ~65 g em média → ~490 drinks cobertos. Para festas de verão ou locais quentes, aumenta para 18–20 sacos. Mantém gelo extra em arcas frigoríficas separadas para arrefecer garrafas e barris.
+  </div>
+</div>
+
+<!-- GARRAFAS -->
+<div id="tab-garrafas" class="panel">
+  <p style="font-size:0.78rem;color:var(--muted);margin-bottom:1rem">Faturação estimada ao esgotar cada garrafa de 700 ml. Considera 15% de desperdício (derrame, erros, tester).</p>
+  <div class="price-row">
+    <span><strong>Drink pequeno 300 ml</strong> <input class="pinput" type="number" step="0.5" min="1" max="15" value="4" id="gp-peq" oninput="updateGarrafas()"> €</span>
+    <span><strong>Drink grande 500 ml</strong> <input class="pinput" type="number" step="0.5" min="1" max="20" value="6" id="gp-grd" oninput="updateGarrafas()"> €</span>
+    <span style="flex-direction:column;align-items:flex-start;gap:4px">
+      <span>Mix peq / grd: <span id="lbl-mix" style="color:var(--accent)">50 % / 50 %</span></span>
+      <input type="range" min="0" max="100" step="10" value="50" id="mix-sl" oninput="updateGarrafas()" style="width:160px;height:3px;background:rgba(255,255,255,0.12);-webkit-appearance:none;border-radius:2px">
+    </span>
+  </div>
+  <div class="gar-grid" id="gar-cards"></div>
+  <div class="card" style="margin-top:0">
+    <h3>Resumo — ao esgotar todo o stock</h3>
+    <table>
+      <thead><tr><th>Espirituosa</th><th>Garrafas</th><th class="num">Faturação</th><th class="num">Custo compra</th><th class="num">Lucro bruto</th></tr></thead>
+      <tbody id="tb-gar-tot"></tbody>
+      <tfoot>
+        <tr class="tfoot-row"><td colspan="2">Total</td><td class="num" id="gar-tot-fat"></td><td class="num" id="gar-tot-custo"></td><td class="num" id="gar-tot-lucro"></td></tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- RESULTADO -->
+<div id="tab-resultado" class="panel">
+  <div class="card" style="margin-bottom:1.25rem">
+    <h3>Parâmetros</h3>
+    <div class="slider-row"><label>Nº de pessoas</label><input type="range" min="250" max="400" step="10" value="325" id="sl-p" oninput="updateRes()"><span class="val" id="lbl-p">325</span></div>
+    <div class="slider-row"><label>% cerveja vendida</label><input type="range" min="40" max="100" step="5" value="85" id="sl-bp" oninput="updateRes()"><span class="val" id="lbl-bp">85 %</span></div>
+    <div class="slider-row"><label>% espirituosas vendidas</label><input type="range" min="40" max="100" step="5" value="80" id="sl-sp" oninput="updateRes()"><span class="val" id="lbl-sp">80 %</span></div>
+  </div>
+
+  <div class="price-row">
+    <span><strong>Cerveja pequena</strong> <input class="pinput" type="number" step="0.5" value="2" id="rv-cp" oninput="updateRes()"> €</span>
+    <span><strong>Cerveja grande</strong> <input class="pinput" type="number" step="0.5" value="3.5" id="rv-cg" oninput="updateRes()"> €</span>
+    <span><strong>Drink pequeno</strong> <input class="pinput" type="number" step="0.5" value="4" id="rv-dp" oninput="updateRes()"> €</span>
+    <span><strong>Drink grande</strong> <input class="pinput" type="number" step="0.5" value="6" id="rv-dg" oninput="updateRes()"> €</span>
+  </div>
+
+  <div class="sc-grid">
+    <div class="sc-card selected" id="sc-moderado" onclick="selSc('moderado')"><div class="name">Moderado</div><div class="desc">1 cerveja · 0.6 drink / pessoa</div></div>
+    <div class="sc-card" id="sc-animado" onclick="selSc('animado')"><div class="name">Animado</div><div class="desc">1.4 cervejas · 0.9 drink / pessoa</div></div>
+    <div class="sc-card" id="sc-intenso" onclick="selSc('intenso')"><div class="name">Intenso</div><div class="desc">1.8 cervejas · 1.2 drink / pessoa</div></div>
+  </div>
+
+  <div class="metric-grid" id="res-met"></div>
+
+  <div class="card" id="res-table"></div>
+
+  <div class="result-box" id="res-box"></div>
+</div>
+
+</main>
+
+<footer class="footer">SIMULADOR BAR DA FESTA — APENAS PARA USO INTERNO · VALORES ESTIMADOS</footer>
+
+<script>
+const SPIRITS = [
+  { nome: "Gin (Gordon's / Beefeater 70cl)", ref200: 3, preco: 14.99 },
+  { nome: "Vodka (Absolut / Smirnoff 70cl)", ref200: 2, preco: 15.99 },
+  { nome: "Whisky (Jameson / J&B 70cl)",     ref200: 2, preco: 17.99 },
+];
+const MIXERS = [
+  { nome: "Água tónica (pack 1L × 6)",  ref200: 8,   preco: 3.49 },
+  { nome: "Coca-Cola (2L)",              ref200: 8,   preco: 2.29 },
+  { nome: "Sumo laranja (1L)",           ref200: 3.5, preco: 1.89 },
+  { nome: "Sumo limão (1L)",             ref200: 3.5, preco: 1.89 },
+];
+const OUTROS = [
+  { nome: "Gelo 2 kg (sacos)",               qty: 16, preco: 1.89 },
+  { nome: "Limões (saco)",                    qty: 2,  preco: 1.99 },
+  { nome: "Limas (saco)",                     qty: 2,  preco: 2.49 },
+  { nome: "Copos plástico 500ml (50un)",      qty: 6,  preco: 3.99 },
+  { nome: "Copos plástico 300ml (50un)",      qty: 6,  preco: 2.99 },
+  { nome: "Papel cozinha (rolo × 3)",         qty: 4,  preco: 2.49 },
+  { nome: "Papel higiénico (4un)",            qty: 4,  preco: 2.99 },
+  { nome: "Sacos do lixo 50L (20un)",         qty: 3,  preco: 2.99 },
+  { nome: "Guardanapos (200un)",              qty: 3,  preco: 1.99 },
+];
+const BEER_TOT = 900;
+const MULT = 1.625;
+const DESP = 0.15;
+const SCS = {
+  moderado: { cv: 1.0, sp: 0.6 },
+  animado:  { cv: 1.4, sp: 0.9 },
+  intenso:  { cv: 1.8, sp: 1.2 },
+};
+let curSc = 'moderado';
+
+const f2 = n => n.toFixed(2) + ' €';
+const fi = n => Math.round(n).toLocaleString('pt-PT') + ' €';
+
+// BUILD COMPRAS
+(function(){
+  let totS = 0, totM = 0, totO = 0, litS = 0;
+  let tbS = document.getElementById('tb-spirits'); tbS.innerHTML = '';
+  SPIRITS.forEach(s => {
+    const q = Math.ceil(s.ref200 * MULT), t = q * s.preco; totS += t; litS += q * 0.7;
+    tbS.innerHTML += `<tr><td>${s.nome}</td><td>${s.ref200}</td><td>${q}</td><td>${f2(s.preco)}</td><td class="num">${f2(t)}</td></tr>`;
+  });
+  document.getElementById('tot-s').textContent = f2(totS);
+
+  let tbM = document.getElementById('tb-mixers'); tbM.innerHTML = '';
+  MIXERS.forEach(m => {
+    const q = Math.ceil(m.ref200 * MULT), t = q * m.preco; totM += t;
+    tbM.innerHTML += `<tr><td>${m.nome}</td><td>${m.ref200}</td><td>${q}</td><td>${f2(m.preco)}</td><td class="num">${f2(t)}</td></tr>`;
+  });
+  document.getElementById('tot-m').textContent = f2(totM);
+
+  let tbO = document.getElementById('tb-outros'); tbO.innerHTML = '';
+  OUTROS.forEach(o => {
+    const t = o.qty * o.preco; totO += t;
+    tbO.innerHTML += `<tr><td>${o.nome}</td><td>${o.qty}</td><td>${f2(o.preco)}</td><td class="num">${f2(t)}</td></tr>`;
+  });
+  document.getElementById('tot-o').textContent = f2(totO);
+
+  const grand = totS + totM + BEER_TOT + totO;
+  document.getElementById('m-grand').textContent = fi(grand);
+  document.getElementById('m-cpp').textContent = f2(grand / 325);
+  document.getElementById('m-ls').textContent = litS.toFixed(1) + ' L';
+})();
+
+// GARRAFAS
+function updateGarrafas() {
+  const pPeq = parseFloat(document.getElementById('gp-peq').value) || 4;
+  const pGrd = parseFloat(document.getElementById('gp-grd').value) || 6;
+  const mixPeq = parseInt(document.getElementById('mix-sl').value);
+  const mixGrd = 100 - mixPeq;
+  document.getElementById('lbl-mix').textContent = mixPeq + ' % / ' + mixGrd + ' %';
+
+  const mlUtil = 700 * (1 - DESP); // 595ml
+  const doseMl = 40 * (mixPeq / 100) + 80 * (mixGrd / 100);
+  const dosesTot = mlUtil / doseMl;
+  const dPeq = dosesTot * (mixPeq / 100);
+  const dGrd = dosesTot * (mixGrd / 100);
+  const recGarr = dPeq * pPeq + dGrd * pGrd;
+
+  const cards = document.getElementById('gar-cards'); cards.innerHTML = '';
+  const tbT = document.getElementById('tb-gar-tot'); tbT.innerHTML = '';
+  let totF = 0, totC = 0, totL = 0;
+
+  SPIRITS.forEach(s => {
+    const q = Math.ceil(s.ref200 * MULT);
+    const fat = recGarr * q, custo = q * s.preco, lucro = fat - custo;
+    totF += fat; totC += custo; totL += lucro;
+
+    const nomeCurto = s.nome.split('(')[0].trim();
+    cards.innerHTML += `<div class="gar-card">
+      <div class="gname">${nomeCurto}</div>
+      <div class="gml">${q} garrafas × 700 ml · ${DESP*100}% desperdício</div>
+      <div class="gar-row"><span class="lbl">Doses/garrafa</span><span class="val-g">${Math.round(dosesTot)}</span></div>
+      <div class="gar-row"><span class="lbl">— copos pequenos 300ml</span><span class="val-g">${Math.round(dPeq)}</span></div>
+      <div class="gar-row"><span class="lbl">— copos grandes 500ml</span><span class="val-g">${Math.round(dGrd)}</span></div>
+      <div class="gar-row"><span class="lbl">Receita / garrafa</span><span class="val-g green">${f2(recGarr)}</span></div>
+      <div class="gar-row"><span class="lbl">Receita total (${q} garr.)</span><span class="val-g green">${fi(fat)}</span></div>
+      <div class="gar-row"><span class="lbl">Custo compra</span><span class="val-g red">−${fi(custo)}</span></div>
+      <div class="gar-row"><span class="lbl">Lucro bruto</span><span class="val-g green">+${fi(lucro)}</span></div>
+    </div>`;
+
+    tbT.innerHTML += `<tr><td>${nomeCurto} (${q}×)</td><td>${q}</td><td class="num">${fi(fat)}</td><td class="num">${fi(custo)}</td><td class="num" style="color:var(--accent2)">+${fi(lucro)}</td></tr>`;
+  });
+
+  document.getElementById('gar-tot-fat').textContent = fi(totF);
+  document.getElementById('gar-tot-custo').textContent = fi(totC);
+  document.getElementById('gar-tot-lucro').textContent = '+' + fi(totL);
+}
+
+// RESULTADO
+function updateRes() {
+  const pessoas = parseInt(document.getElementById('sl-p').value) || 325;
+  document.getElementById('lbl-p').textContent = pessoas;
+
+  const bPct = parseInt(document.getElementById('sl-bp').value) / 100;
+  const sPct = parseInt(document.getElementById('sl-sp').value) / 100;
+  document.getElementById('lbl-bp').textContent = Math.round(bPct * 100) + ' %';
+  document.getElementById('lbl-sp').textContent = Math.round(sPct * 100) + ' %';
+
+  const pCp = parseFloat(document.getElementById('rv-cp').value) || 2;
+  const pCg = parseFloat(document.getElementById('rv-cg').value) || 3.5;
+  const pDp = parseFloat(document.getElementById('rv-dp').value) || 4;
+  const pDg = parseFloat(document.getElementById('rv-dg').value) || 6;
+
+  const sc = SCS[curSc];
+  const totCv = Math.round(pessoas * sc.cv);
+  const totDr = Math.round(pessoas * sc.sp);
+
+  const cPeqV = Math.round(totCv * 0.55 * bPct);
+  const cGrdV = Math.round(totCv * 0.45 * bPct);
+  const recC = cPeqV * pCp + cGrdV * pCg;
+
+  const drV = Math.round(totDr * sPct);
+  const drPeq = Math.round(drV * 0.5);
+  const drGrd = drV - drPeq;
+  const recD = drPeq * pDp + drGrd * pDg;
+
+  const recTot = recC + recD;
+
+  let totS = 0, totM = 0, totO = 0;
+  SPIRITS.forEach(s => totS += Math.ceil(s.ref200 * MULT) * s.preco);
+  MIXERS.forEach(m => totM += Math.ceil(m.ref200 * MULT) * m.preco);
+  OUTROS.forEach(o => totO += o.qty * o.preco);
+  const custoTot = totS + totM + BEER_TOT + totO;
+
+  const lucro = recTot - custoTot;
+  const margem = recTot > 0 ? (lucro / recTot * 100) : 0;
+
+  document.getElementById('res-met').innerHTML = `
+    <div class="metric"><div class="label">Receita estimada</div><div class="value">${fi(recTot)}</div></div>
+    <div class="metric"><div class="label">Custo total</div><div class="value">${fi(custoTot)}</div></div>
+    <div class="metric"><div class="label">Resultado</div><div class="value" style="color:${lucro>=0?'var(--accent2)':'var(--red)'}">${lucro>=0?'+':''}${fi(lucro)}</div></div>
+    <div class="metric"><div class="label">Margem global</div><div class="value">${Math.round(margem)} %</div></div>
+  `;
+
+  document.getElementById('res-table').innerHTML = `
+    <h3>Detalhe por categoria</h3>
+    <table>
+      <thead><tr><th>Categoria</th><th>Unidades</th><th class="num">Receita</th></tr></thead>
+      <tbody>
+        <tr><td>Cerveja pequena 300ml</td><td>${cPeqV.toLocaleString('pt-PT')} copos × ${f2(pCp)}</td><td class="num">${fi(cPeqV*pCp)}</td></tr>
+        <tr><td>Cerveja grande 500ml</td><td>${cGrdV.toLocaleString('pt-PT')} copos × ${f2(pCg)}</td><td class="num">${fi(cGrdV*pCg)}</td></tr>
+        <tr><td>Drink pequeno 300ml</td><td>${drPeq.toLocaleString('pt-PT')} copos × ${f2(pDp)}</td><td class="num">${fi(drPeq*pDp)}</td></tr>
+        <tr><td>Drink grande 500ml</td><td>${drGrd.toLocaleString('pt-PT')} copos × ${f2(pDg)}</td><td class="num">${fi(drGrd*pDg)}</td></tr>
+      </tbody>
+      <tfoot>
+        <tr class="tfoot-row"><td colspan="2" style="text-align:right">Total receita</td><td class="num">${fi(recTot)}</td></tr>
+        <tr class="tfoot-row"><td colspan="2" style="text-align:right">— custo compras</td><td class="num">−${fi(custoTot)}</td></tr>
+      </tfoot>
+    </table>
+  `;
+
+  const label = { moderado:'Moderado', animado:'Animado', intenso:'Intenso' }[curSc];
+  document.getElementById('res-box').innerHTML = `
+    <div>
+      <div class="big ${lucro>=0?'green':'red'}">${lucro>=0?'+':''}${fi(lucro)}</div>
+      <div class="ctx">Cenário ${label} · ${pessoas} pessoas · cerveja ${Math.round(bPct*100)}% vendida · drinks ${Math.round(sPct*100)}% vendidos</div>
+    </div>
+  `;
+}
+
+function selSc(s) {
+  curSc = s;
+  ['moderado','animado','intenso'].forEach(x =>
+    document.getElementById('sc-'+x).classList.toggle('selected', x===s)
+  );
+  updateRes();
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'garrafas') updateGarrafas();
+  if (id === 'resultado') updateRes();
+}
+
+updateGarrafas();
+</script>
+</body>
+</html>
